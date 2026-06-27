@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nokia 3310 Snake - Classic Retro Arcade</title>
+    <meta name="description"
+        content="Play the authentic, nostalgic Nokia 3310 Snake game right in your browser. Recreated with retro pixel aesthetics, keypad controls, and sound effects.">
+    <!-- Google Fonts for retro screen and modern UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=VT323&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="app-container">
+        <!-- Background Ambient Glow -->
+        <div class="ambient-glow"></div>
+
+        <!-- Header Info -->
+        <header class="app-header">
+            <h1>NOKIA <span class="highlight">SNAKE</span></h1>
+            <p>A mobile gaming legend by Raees.</p>
+        </header>
+
+        <!-- Main Workspace Layout -->
+        <main class="game-layout">
+            <!-- Left Info Panel -->
+            <section class="info-panel left-panel">
+                <div class="panel-card instructions-card">
+                    <h2>HOW TO PLAY</h2>
+                    <ul class="control-list">
+                        <li>
+                            <span class="key-badge">2</span> / <span class="key-badge">▲</span>
+                            <span class="action-desc">Move Up</span>
+                        </li>
+                        <li>
+                            <span class="key-badge">8</span> / <span class="key-badge">▼</span>
+                            <span class="action-desc">Move Down</span>
+                        </li>
+                        <li>
+                            <span class="key-badge">4</span> / <span class="key-badge">◀</span>
+                            <span class="action-desc">Move Left</span>
+                        </li>
+                        <li>
+                            <span class="key-badge">6</span> / <span class="key-badge">▶</span>
+                            <span class="action-desc">Move Right</span>
+                        </li>
+                        <li>
+                            <span class="key-badge">Space</span> / <span class="key-badge">5</span>
+                            <span class="action-desc">Pause / Select</span>
+                        </li>
+                    </ul>
+                    <p class="note">You can also use <span class="kbd">W</span> <span class="kbd">A</span> <span
+                            class="kbd">S</span> <span class="kbd">D</span> on your keyboard, or click the buttons on
+                        the interactive Nokia phone.</p>
+                </div>
+
+                <div class="panel-card stats-card">
+                    <h2>HIGH SCORES</h2>
+                    <div class="score-row">
+                        <span class="score-rank">#1</span>
+                        <span class="score-name" id="high-score-name">NOKIA_BOSS</span>
+                        <span class="score-val" id="high-score-val">0000</span>
+                    </div>
+                    <button id="reset-high-scores" class="btn btn-secondary">Clear Records</button>
+                </div>
+            </section>
+
+            <!-- Center Phone Wrapper -->
+            <section class="phone-container">
+                <!-- Virtual Nokia 3310 Casing -->
+                <div class="nokia-3310" id="nokia-device">
+                    <!-- Ear Speaker Grille -->
+                    <div class="speaker-grille">
+                        <span></span><span></span><span></span>
+                    </div>
+
+                    <!-- Nokia Screen Bezel with Logo -->
+                    <div class="screen-bezel">
+                        <div class="nokia-brand">NOKIA</div>
+
+                        <!-- LCD Screen Frame & Backlight Glass -->
+                        <div class="lcd-frame">
+                            <!-- LCD Backlit Screen -->
+                            <div class="lcd-screen" id="lcd-display">
+                                <div class="lcd-scanlines"></div>
+
+                                <!-- LCD Status Bar (Signal & Battery) -->
+                                <div class="lcd-status-bar">
+                                    <div class="signal-indicator" id="signal-bars">
+                                        <div class="bar bar-1"></div>
+                                        <div class="bar bar-2"></div>
+                                        <div class="bar bar-3"></div>
+                                        <div class="bar bar-4"></div>
+                                        <div class="signal-icon">📶</div>
+                                    </div>
+                                    <div class="status-center">SNAKE II</div>
+                                    <div class="battery-indicator" id="battery-bars">
+                                        <div class="battery-icon">🔋</div>
+                                        <div class="bar bar-1"></div>
+                                        <div class="bar bar-2"></div>
+                                        <div class="bar bar-3"></div>
+                                        <div class="bar bar-4"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Screen Core Area -->
+                                <div class="screen-content">
+                                    <!-- Menu Screen -->
+                                    <div id="screen-menu" class="screen-view active">
+                                        <div class="menu-title">SNAKE II</div>
+                                        <div class="menu-options">
+                                            <div class="menu-option active" data-option="start">1 PLAY</div>
+                                            <div class="menu-option" data-option="difficulty">2 SPEED</div>
+                                            <div class="menu-option" data-option="mode">3 MAZE MODE</div>
+                                            <div class="menu-option" data-option="audio">4 AUDIO: ON</div>
+                                        </div>
+                                        <div class="menu-footer">PRESS 5 OR SPACE</div>
+                                    </div>
+
+                                    <!-- Game Screen -->
+                                    <div id="screen-playing" class="screen-view">
+                                        <div class="game-header">
+                                            <span class="game-score-lbl">SCORE</span>
+                                            <span class="game-score-val" id="current-score">0000</span>
+                                        </div>
+                                        <div class="canvas-wrapper">
+                                            <canvas id="game-canvas" width="240" height="150"></canvas>
+                                        </div>
+                                    </div>
+
+                                    <!-- Difficulty Select Screen -->
+                                    <div id="screen-difficulty" class="screen-view">
+                                        <div class="menu-title">SELECT SPEED</div>
+                                        <div class="menu-options">
+                                            <div class="menu-option" data-speed="slow">1 SLOW</div>
+                                            <div class="menu-option active" data-speed="normal">2 NORMAL</div>
+                                            <div class="menu-option" data-speed="fast">3 FAST</div>
+                                        </div>
+                                        <div class="menu-footer">PRESS 5 OR CLEAR</div>
+                                    </div>
+
+                                    <!-- Mode Select Screen -->
+                                    <div id="screen-mode" class="screen-view">
+                                        <div class="menu-title">WALLS MODE</div>
+                                        <div class="menu-options">
+                                            <div class="menu-option active" data-mode="classic">1 SOLID WALLS</div>
+                                            <div class="menu-option" data-mode="wrap">2 WRAP AROUND</div>
+                                        </div>
+                                        <div class="menu-footer">PRESS 5 OR CLEAR</div>
+                                    </div>
+
+                                    <!-- Pause Screen Overlay -->
+                                    <div id="screen-pause" class="screen-view">
+                                        <div class="pause-box">
+                                            <div class="pause-text">PAUSED</div>
+                                            <div class="pause-subtext">5 OR SPACE TO RESUME</div>
+                                            <div class="pause-subtext">C TO QUIT</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Game Over Screen -->
+                                    <div id="screen-gameover" class="screen-view">
+                                        <div class="gameover-title">GAME OVER</div>
+                                        <div class="gameover-score-box">
+                                            <div>FINAL SCORE:</div>
+                                            <div class="gameover-score" id="final-score">0000</div>
+                                            <div class="new-highscore-msg" id="new-high-score-banner">NEW HIGH SCORE!
+                                            </div>
+                                        </div>
+                                        <div class="gameover-footer">5 TO RESTART</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Keypad Navigation Buttons -->
+                    <div class="nokia-controls">
+                        <!-- Keypad upper keys (Clear, Scroll, Navigation) -->
+                        <div class="upper-controls">
+                            <button class="nokia-btn nav-btn left-nav" id="btn-menu" aria-label="Menu select button">
+                                <span class="btn-label">Menu</span>
+                            </button>
+                            <!-- Big Scroll Key (Central D-Pad style) -->
+                            <div class="scroll-key-wrapper">
+                                <button class="nokia-btn scroll-btn scroll-up" id="btn-up"
+                                    aria-label="Up button">▲</button>
+                                <button class="nokia-btn scroll-btn scroll-down" id="btn-down"
+                                    aria-label="Down button">▼</button>
+                            </div>
+                            <button class="nokia-btn nav-btn right-nav" id="btn-clear"
+                                aria-label="Clear or back button">
+                                <span class="btn-label">C</span>
+                            </button>
+                        </div>
+
+                        <!-- Numeric Grid Keypad -->
+                        <div class="numeric-keypad">
+                            <button class="nokia-btn key-btn" id="key-1" data-val="1">
+                                <span class="num">1</span>
+                                <span class="chars">o_o</span>
+                            </button>
+                            <button class="nokia-btn key-btn key-up" id="key-2" data-val="2">
+                                <span class="num">2 <span class="arrow-indicator">▲</span></span>
+                                <span class="chars">abc</span>
+                            </button>
+                            <button class="nokia-btn key-btn" id="key-3" data-val="3">
+                                <span class="num">3</span>
+                                <span class="chars">def</span>
+                            </button>
+                            <button class="nokia-btn key-btn key-left" id="key-4" data-val="4">
+                                <span class="num">4 <span class="arrow-indicator">◀</span></span>
+                                <span class="chars">ghi</span>
+                            </button>
+                            <button class="nokia-btn key-btn key-action" id="key-5" data-val="5">
+                                <span class="num">5</span>
+                                <span class="chars">jkl</span>
+                            </button>
+                            <button class="nokia-btn key-btn key-right" id="key-6" data-val="6">
+                                <span class="num">6 <span class="arrow-indicator">▶</span></span>
+                                <span class="chars">mno</span>
+                            </button>
+                            <button class="nokia-btn key-btn" id="key-7" data-val="7">
+                                <span class="num">7</span>
+                                <span class="chars">pqrs</span>
+                            </button>
+                            <button class="nokia-btn key-btn key-down" id="key-8" data-val="8">
+                                <span class="num">8 <span class="arrow-indicator">▼</span></span>
+                                <span class="chars">tuv</span>
+                            </button>
+                            <button class="nokia-btn key-btn" id="key-9" data-val="9">
+                                <span class="num">9</span>
+                                <span class="chars">wxyz</span>
+                            </button>
+                            <button class="nokia-btn key-btn" id="key-asterisk" data-val="*">
+                                <span class="num">*</span>
+                                <span class="chars">+</span>
+                            </button>
+                            <button class="nokia-btn key-btn" id="key-0" data-val="0">
+                                <span class="num">0</span>
+                                <span class="chars">_</span>
+                            </button>
+                            <button class="nokia-btn key-btn" id="key-hash" data-val="#">
+                                <span class="num">#</span>
+                                <span class="chars">⇧</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel (Customization/Configuration) -->
+            <section class="info-panel right-panel">
+                <div class="panel-card config-card">
+                    <h2>CUSTOMIZE SHELL</h2>
+                    <p>Choose your retro casing color:</p>
+                    <div class="shell-selector">
+                        <button class="shell-color color-blue active" data-color="blue" title="Classic Blue"></button>
+                        <button class="shell-color color-grey" data-color="grey" title="Matte Grey"></button>
+                        <button class="shell-color color-yellow" data-color="yellow" title="Retro Yellow"></button>
+                        <button class="shell-color color-red" data-color="red" title="Ruby Red"></button>
+                        <button class="shell-color color-dark" data-color="dark" title="Carbon Black"></button>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <h2>SOUND SYSTEM</h2>
+                    <div class="sound-control">
+                        <button id="toggle-audio-btn" class="btn btn-primary btn-block">🔊 Mute Sounds</button>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <h2>SCREEN BACKLIGHT</h2>
+                    <div class="backlight-selector">
+                        <button class="backlight-color color-green active" data-light="green"
+                            title="Classic Green LCD"></button>
+                        <button class="backlight-color color-amber" data-light="amber"
+                            title="Amber/Yellow LCD"></button>
+                        <button class="backlight-color color-cyan" data-light="cyan" title="Neon Cyan LCD"></button>
+                        <button class="backlight-color color-mono" data-light="mono"
+                            title="Monochrome White LCD"></button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>Made with nostalgia in Antigravity IDE. Relive the 3310 era.</p>
+        </footer>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+
+</html>
